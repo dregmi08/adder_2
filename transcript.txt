@@ -1,0 +1,175 @@
+TEST ONE: SIMPLE NEGATIVE 
+[dregmi@ieng6-203]:adder:517$ cat test/simple_neg.snek
+(negate 73)
+[dregmi@ieng6-203]:adder:518$ make test/simple_neg.snek test/simple_neg.s
+make: Nothing to be done for 'test/simple_neg.snek'.
+cargo run -- test/simple_neg.snek test/simple_neg.s
+    Finished dev [unoptimized + debuginfo] target(s) in 0.17s
+     Running `target/debug/adder test/simple_neg.snek test/simple_neg.s`
+-73
+[dregmi@ieng6-203]:adder:519$ cat ./test/simple_neg.s
+        section .text
+        global our_code_starts_here
+        our_code_starts_here:
+        mov rax, 73
+neg rax
+        ret
+[dregmi@ieng6-203]:adder:523$ make ./test/simple_neg.run
+nasm -f elf64 test/simple_neg.s -o runtime/our_code.o
+ar rcs runtime/libour_code.a runtime/our_code.o
+rustc -L runtime/ runtime/start.rs -o test/simple_neg.run
+[dregmi@ieng6-203]:adder:524$ ./test/simple_neg.run
+-73
+--------------------------------------------------------------------------------------
+TEST TWO: NEGATE TWICE
+[dregmi@ieng6-203]:adder:507$ cat test/negate_twice.snek
+(negate (negate (sub1 (sub1 (add1 73)))))
+[dregmi@ieng6-203]:adder:508$ make test/negate_twice.snek test/negate_twice.s
+make: Nothing to be done for 'test/negate_twice.snek'.
+cargo run -- test/negate_twice.snek test/negate_twice.s
+    Finished dev [unoptimized + debuginfo] target(s) in 0.24s
+     Running `target/debug/adder test/negate_twice.snek test/negate_twice.s`
+72
+[dregmi@ieng6-203]:adder:509$ cat test/negate_twice.s
+
+        section .text
+        global our_code_starts_here
+        our_code_starts_here:
+        mov rax, 73
+add rax, 1
+sub rax, 1
+sub rax, 1
+neg rax
+neg rax
+        ret
+        [dregmi@ieng6-203]:adder:510$ make test/negate_twice.run
+nasm -f elf64 test/negate_twice.s -o runtime/our_code.o
+ar rcs runtime/libour_code.a runtime/our_code.o
+rustc -L runtime/ runtime/start.rs -o test/negate_twice.run
+[dregmi@ieng6-203]:adder:511$ ./test/negate_twice.run
+72
+
+--------------------------------------------------------------------------------------
+TEST THREE: SUPERNESTED
+[dregmi@ieng6-203]:adder:514$ cat test/supernested.snek
+(sub1 (negate (negate (add1 (sub1 (negate (negate (sub1 (sub1 (sub1 (add1 0)))))))))))
+[dregmi@ieng6-203]:adder:515$ make test/supernested.snek test/supernested.s
+make: Nothing to be done for 'test/supernested.snek'.
+cargo run -- test/supernested.snek test/supernested.s
+    Finished dev [unoptimized + debuginfo] target(s) in 0.15s
+     Running `target/debug/adder test/supernested.snek test/supernested.s`
+-3
+[dregmi@ieng6-203]:adder:516$ cat test/supernested.s
+
+        section .text
+        global our_code_starts_here
+        our_code_starts_here:
+        mov rax, 0
+add rax, 1
+sub rax, 1
+sub rax, 1
+sub rax, 1
+neg rax
+neg rax
+sub rax, 1
+add rax, 1
+neg rax
+neg rax
+sub rax, 1
+        ret
+[dregmi@ieng6-203]:adder:506$ make ./test/supernested.run
+nasm -f elf64 test/supernested.s -o runtime/our_code.o
+ar rcs runtime/libour_code.a runtime/our_code.o
+rustc -L runtime/ runtime/start.rs -o test/supernested.run
+[dregmi@ieng6-203]:adder:507$ ./test/supernested.run
+-3
+
+---------------------------------------------------------------------------------------
+TEST FOUR: SUPERSUPERNESTED
+[dregmi@ieng6-203]:adder:510$ cat ./test/supersupernested.snek
+(negate (sub1 (sub1 (sub1 (sub1 (sub1 (sub1 (add1 (add1 (sub1 (sub1 (sub1 (negate (sub1 (sub1 (sub1 (negate (negate (add1 (sub1 (negate (negate (sub1 (sub1 (sub1 (add1 -8042004))))))))))))))))))))))))))
+[dregmi@ieng6-203]:adder:511$ make ./test/supersupernested.snek ./test/supersupernested.s
+make: Nothing to be done for 'test/supersupernested.snek'.
+cargo run -- test/supersupernested.snek test/supersupernested.s
+    Finished dev [unoptimized + debuginfo] target(s) in 0.24s
+     Running `target/debug/adder test/supersupernested.snek test/supersupernested.s`
+-8042002
+[dregmi@ieng6-203]:adder:512$ cat ./test/supersupernested.s
+
+        section .text
+        global our_code_starts_here
+        our_code_starts_here:
+        mov rax, -8042004
+add rax, 1
+sub rax, 1
+sub rax, 1
+sub rax, 1
+neg rax
+neg rax
+sub rax, 1
+add rax, 1
+neg rax
+neg rax
+sub rax, 1
+sub rax, 1
+sub rax, 1
+neg rax
+sub rax, 1
+sub rax, 1
+sub rax, 1
+add rax, 1
+add rax, 1
+sub rax, 1
+sub rax, 1
+sub rax, 1
+sub rax, 1
+sub rax, 1
+sub rax, 1
+neg rax
+        ret
+        [dregmi@ieng6-203]:adder:513$ make ./test/supersupernested.run
+nasm -f elf64 test/supersupernested.s -o runtime/our_code.o
+ar rcs runtime/libour_code.a runtime/our_code.o
+rustc -L runtime/ runtime/start.rs -o test/supersupernested.run
+[dregmi@ieng6-203]:adder:514$ ./test/supersupernested.run
+-8042002
+
+---------------------------------------------------------------------------------------
+TEST FIVE: NEGATE A BUNCH
+
+[dregmi@ieng6-202]:adder:511$ cat ./test/negate_a_bunch.snek
+(negate (negate (negate (negate (negate (negate (negate (negate (negate (negate (negate (negate (negate (negate (negate 3)))))))))))))))
+[dregmi@ieng6-202]:adder:512$ make ./test/negate_a_bunch.snek ./test/negate_a_bunch.s
+make: Nothing to be done for 'test/negate_a_bunch.snek'.
+cargo run -- test/negate_a_bunch.snek test/negate_a_bunch.s
+    Finished dev [unoptimized + debuginfo] target(s) in 0.25s
+     Running `target/debug/adder test/negate_a_bunch.snek test/negate_a_bunch.s`
+-3
+[dregmi@ieng6-202]:adder:513$ cat ./test/negate_a_bunch.s
+
+        section .text
+        global our_code_starts_here
+        our_code_starts_here:
+        mov rax, 3
+neg rax
+neg rax
+neg rax
+neg rax
+neg rax
+neg rax
+neg rax
+neg rax
+neg rax
+neg rax
+neg rax
+neg rax
+neg rax
+neg rax
+neg rax
+        ret
+        [dregmi@ieng6-202]:adder:514$ make ./test/negate_a_bunch.run
+nasm -f elf64 test/negate_a_bunch.s -o runtime/our_code.o
+ar rcs runtime/libour_code.a runtime/our_code.o
+rustc -L runtime/ runtime/start.rs -o test/negate_a_bunch.run
+[dregmi@ieng6-202]:adder:515$ ./test/negate_a_bunch.run
+-3
